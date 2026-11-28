@@ -140,6 +140,9 @@ $config = [
     ],
     'tenantSlug' => \block_learnboard\client::tenant(),
     'theme' => \block_learnboard\client::theme(),
+    // The Moodle user's language. The charts show it when LearnBoard offers
+    // it, otherwise English.
+    'locale' => current_language(),
     'dashboardId' => $dashboardid,
     'header' => $header,
     'failText' => get_string('loadfailed', 'block_learnboard'),
@@ -195,6 +198,7 @@ $js = <<<JS
       tokenRefreshService: cfg.tokenRefreshService,
       tenantSlug: cfg.tenantSlug,
       theme: resolveTheme(),
+      locale: cfg.locale,
       styles: { css: css, tokens: '' },
       header: cfg.header
     });

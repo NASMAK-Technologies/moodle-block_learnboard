@@ -416,6 +416,9 @@ class block_learnboard extends block_base {
             ],
             'tenantSlug' => \block_learnboard\client::tenant(),
             'theme' => \block_learnboard\client::theme(),
+            // The Moodle user's language (es, pt_br, fr, ar...). The charts
+            // show it when LearnBoard offers it, otherwise English.
+            'locale' => current_language(),
             'layout' => $layout,
             'editable' => $editable,
             'dashboardId' => $dashboardid > 0 ? $dashboardid : null,
@@ -571,6 +574,7 @@ class block_learnboard extends block_base {
       tokenRefreshService: cfg.tokenRefreshService,
       tenantSlug: cfg.tenantSlug,
       theme: resolveTheme(),
+      locale: cfg.locale,
       styles: { css: css, tokens: '' },
       onChange: cfg.editable ? saveLayout : undefined
     });

@@ -129,6 +129,16 @@ Each site reads with a query key of its own, handed over when it registers.
 - **My learning** shows a learner their own progress.
 - Both read as the person viewing.
 
+### Languages
+
+The charts, tables and figures show in each person's Moodle language when
+LearnBoard offers it: English, Spanish, Portuguese, French and Arabic (right
+to left). Any other language shows in English. Install the language pack in
+*Site administration > Language > Language packs*; people then choose their
+language from Moodle's language menu or in *Preferences > Preferred
+language*, and the charts follow on the next page load. Card titles typed
+into a block show exactly as typed.
+
 ## Privacy
 
 The plugin stores no personal data of its own. It sends the signed-in user's

@@ -4,6 +4,18 @@ All notable changes to LearnBoard for Moodle (block_learnboard).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow [Semantic Versioning](https://semver.org).
 
+## [1.1.27] - 2026-11-26
+
+### Added
+- Charts, tables and figures now show in each person's Moodle language:
+  Spanish, Portuguese, French and Arabic, with Arabic laid out right to
+  left. The block and the LearnBoard page hand the user's Moodle language
+  to the charts; any language LearnBoard does not offer yet stays English.
+  Each language loads only when someone uses it.
+
+### Compatibility
+- Tested on Moodle 4.0 to 5.3.
+
 ## [1.1.26] - 2026-11-14
 
 ### Fixed
