@@ -4,6 +4,17 @@ All notable changes to LearnBoard for Moodle (block_learnboard).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow [Semantic Versioning](https://semver.org).
 
+## [1.1.28] - 2026-11-30
+
+### Changed
+- "Create a free workspace" on the Connect page now opens a sign-up page
+  written for Moodle sites, and LearnBoard records that the new workspace
+  came from the plugin. After the emailed code, the person still lands on
+  their connection code, ready for step 2.
+
+### Compatibility
+- Tested on Moodle 4.0 to 5.3.
+
 ## [1.1.27] - 2026-11-26
 
 ### Added

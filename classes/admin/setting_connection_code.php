@@ -58,6 +58,26 @@ class setting_connection_code extends \admin_setting_configtext {
     /** LearnBoard's address before a code has told this site its own. */
     public const DEFAULT_APP = 'https://learnboard.learnoow.com';
 
+    /**
+     * Where "Create a free workspace" leads.
+     *
+     * The sign-up page then speaks about Moodle, the new workspace is known to
+     * have come from the plugin, and after the emailed code the person lands
+     * on the connection code with steps 1 and 2 done.
+     *
+     * @param string $app The LearnBoard address, without a trailing slash.
+     * @return string
+     */
+    public static function signup_url(string $app): string {
+        return $app . '/signup?' . http_build_query([
+            'lms' => 'moodle',
+            'utm_source' => 'moodle-plugin',
+            'utm_medium' => 'plugin',
+            'utm_content' => 'connect-step-1',
+            'next' => '/admin/data-sources?from=moodle',
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
     /** @var bool whether a code was saved in this request */
     private static $applied = false;
 
@@ -199,7 +219,7 @@ class setting_connection_code extends \admin_setting_configtext {
                     // decides for itself whether anyone may sign up.
                     'signup' => ($connected || $app !== self::DEFAULT_APP) ? null : [
                         'prompt' => get_string('connectstep1_new', 'block_learnboard'),
-                        'url' => $app . '/signup?next=' . rawurlencode('/admin/data-sources?from=moodle'),
+                        'url' => self::signup_url($app),
                         'text' => get_string('connectstep1_signup', 'block_learnboard'),
                     ],
                 ],
