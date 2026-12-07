@@ -31,6 +31,12 @@
 function xmldb_block_learnboard_install() {
     \block_learnboard\migration::copy_legacy_settings();
     block_learnboard_apply_default_settings();
+    // The next admin page after the install opens Connect to LearnBoard, the
+    // one thing left to do (1.1.31). Moodle itself ends an install on its
+    // general admin page, where nothing says what comes next.
+    if (!\block_learnboard\client::is_configured()) {
+        set_config('connectpending', 1, 'block_learnboard');
+    }
 
     return true;
 }
@@ -63,7 +69,15 @@ function block_learnboard_apply_default_settings() {
         'querydbuser' => '',
         'querydbpass' => '',
         'shownav' => 1,
+        // Course pages (1.1.29). Missing here, they stopped a fresh install
+        // on a "New settings" page whose Save led to Moodle's general admin
+        // page instead of Connect to LearnBoard (7 Dec 2026).
+        'coursepanel' => 1,
+        'coursenav' => 1,
     ];
+    foreach (\block_learnboard\course_view::DEFAULTS as $archetype => $view) {
+        $defaults['courseview_' . $archetype] = $view;
+    }
     foreach ($defaults as $name => $value) {
         if (get_config('block_learnboard', $name) === false) {
             set_config($name, $value, 'block_learnboard');

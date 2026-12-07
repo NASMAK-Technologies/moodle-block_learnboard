@@ -55,4 +55,12 @@ if ($url === null) {
     throw new \moodle_exception('ssofailed', 'block_learnboard');
 }
 
+// The LearnBoard page a chart linked to (1.1.29): a path on LearnBoard only,
+// never another site; LearnBoard checks it again before using it.
+$next = optional_param('next', '', PARAM_RAW_TRIMMED);
+if ($next !== '' && strlen($next) <= 500 && $next[0] === '/' && strpos($next, '//') !== 0
+        && strpos($next, '\\') === false && !preg_match('/[\x00-\x1f\x7f]/', $next)) {
+    $url .= '&next=' . rawurlencode($next);
+}
+
 redirect($url);

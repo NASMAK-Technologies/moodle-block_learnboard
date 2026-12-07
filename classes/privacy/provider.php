@@ -25,14 +25,18 @@
 namespace block_learnboard\privacy;
 
 use core_privacy\local\metadata\collection;
+use core_privacy\local\request\writer;
 
 /**
- * The plugin stores no personal data in Moodle, but it sends personal data to
- * LearnBoard in two ways, both declared here: the identity of the signed-in
- * user when per-user sign-in is on, and the reporting data the data connector
- * reads when that is on.
+ * The plugin keeps one preference per person in Moodle (whether they closed
+ * the course panel), and it sends personal data to LearnBoard in two ways,
+ * both declared here: the identity of the signed-in user when per-user
+ * sign-in is on, and the reporting data the data connector reads when that
+ * is on.
  */
-class provider implements \core_privacy\local\metadata\provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
      * Describe the personal data sent to LearnBoard.
      *
@@ -57,6 +61,28 @@ class provider implements \core_privacy\local\metadata\provider {
             'useragent' => 'privacy:metadata:learnboard_charts:useragent',
         ], 'privacy:metadata:learnboard_charts');
 
+        $collection->add_user_preference(
+            \block_learnboard\course_view::PANEL_CLOSED_PREF,
+            'privacy:metadata:preference:panelclosed'
+        );
+
         return $collection;
+    }
+
+    /**
+     * Export the person's course panel preference.
+     *
+     * @param int $userid
+     */
+    public static function export_user_preferences(int $userid) {
+        $closed = get_user_preferences(\block_learnboard\course_view::PANEL_CLOSED_PREF, null, $userid);
+        if ($closed !== null) {
+            writer::export_user_preference(
+                'block_learnboard',
+                \block_learnboard\course_view::PANEL_CLOSED_PREF,
+                $closed ? get_string('yes') : get_string('no'),
+                get_string('privacy:metadata:preference:panelclosed', 'block_learnboard')
+            );
+        }
     }
 }

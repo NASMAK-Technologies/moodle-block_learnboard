@@ -164,9 +164,23 @@ class client {
             $payload['user'] = $user;
         }
 
+        // Reused within the Moodle session while it has five minutes or more
+        // left (1.1.29): every block and the course panel on a page, and the
+        // next pages, share one pass instead of asking for one each.
+        $cache = \cache::make('block_learnboard', 'tokens');
+        $key = sha1(self::apibase() . '|' . json_encode($payload));
+        $hit = $cache->get($key);
+        if (is_array($hit) && !empty($hit['token']) && !empty($hit['expires_at'])
+                && (int) strtotime((string) $hit['expires_at']) - time() > 300) {
+            return $hit;
+        }
+
         $data = self::post_json('/embed/token', $payload, $tenant);
         if ($data === null || empty($data['token'])) {
             return null;
+        }
+        if (!empty($data['expires_at'])) {
+            $cache->set($key, $data);
         }
 
         return $data;

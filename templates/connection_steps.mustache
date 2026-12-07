@@ -28,7 +28,7 @@
     Context variables required for this template:
     * uniqid - Unique id for the list (optional, steps 1 and 2 only).
     * steps - Each with number, done, current, title, text, and optionally
-      link {url, text, attention}, signup {prompt, url, text}, field {id, name, value, label, help,
+      link {url, text, attention}, secondary {prompt, url, text}, field {id, name, value, label, help,
       button, attention} and result {tone, ok, error, text, note}.
 
     Example context (json):
@@ -37,10 +37,10 @@
         "steps": [
             {"number": 1, "done": false, "current": true, "title": "Get your connection code",
              "text": "Sign in to LearnBoard and make a connection code.",
-             "link": {"url": "https://learnboard.learnoow.com/admin/data-sources?from=moodle#connection-code",
-                      "text": "Open LearnBoard", "attention": true},
-             "signup": {"prompt": "New to LearnBoard?", "text": "Create a free workspace",
-                        "url": "https://learnboard.learnoow.com/signup?lms=moodle&utm_source=moodle-plugin&utm_medium=plugin&utm_content=connect-step-1&next=%2Fadmin%2Fdata-sources%3Ffrom%3Dmoodle"}
+             "link": {"url": "https://learnboard.learnoow.com/signup?lms=moodle&utm_source=moodle-plugin&utm_medium=plugin&utm_content=connect-step-1&next=%2Fadmin%2Fdata-sources%3Ffrom%3Dmoodle",
+                      "text": "Create a free workspace", "attention": true},
+             "secondary": {"prompt": "Already have a workspace?", "text": "Open LearnBoard",
+                        "url": "https://learnboard.learnoow.com/admin/data-sources?from=moodle#connection-code"}
             },
             {"number": 2, "done": false, "current": true, "title": "Paste the code and connect",
              "text": "Paste the code here, then press Save and connect.",
@@ -70,12 +70,12 @@
                 {{text}} {{#pix}} i/externallink, core {{/pix}}
             </a>
             {{/link}}
-            {{#signup}}
+            {{#secondary}}
             <p class="block_learnboard-step__help">
                 {{prompt}}
-                <a href="{{url}}" target="_blank" rel="noopener" data-lb-step="signup">{{text}} {{#pix}} i/externallink, core {{/pix}}</a>
+                <a href="{{url}}" target="_blank" rel="noopener" data-lb-step="secondary">{{text}} {{#pix}} i/externallink, core {{/pix}}</a>
             </p>
-            {{/signup}}
+            {{/secondary}}
             {{#field}}
             <div class="block_learnboard-step__field">
                 <label class="block_learnboard-step__label" for="{{id}}">{{label}}</label>
@@ -111,7 +111,7 @@
         return;
     }
     var open = root.querySelector('[data-lb-step="open"]');
-    var signup = root.querySelector('[data-lb-step="signup"]');
+    var secondary = root.querySelector('[data-lb-step="secondary"]');
     var save = root.querySelector('[data-lb-step="save"]');
     var code = root.querySelector('[data-lb-step="code"]');
     var next = function() {
@@ -125,8 +125,8 @@
     if (open) {
         open.addEventListener('click', next);
     }
-    if (signup) {
-        signup.addEventListener('click', next);
+    if (secondary) {
+        secondary.addEventListener('click', next);
     }
     if (code) {
         code.addEventListener('input', next);

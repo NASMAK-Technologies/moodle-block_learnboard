@@ -33,4 +33,15 @@ $callbacks = [
         'hook' => \core\hook\navigation\primary_extend::class,
         'callback' => [\block_learnboard\hook_callbacks::class, 'primary_extend'],
     ],
+    [
+        // The course panel (1.1.29). Moodle 4.4 and later; lib.php covers 4.0 to 4.3.
+        'hook' => \core\hook\output\before_footer_html_generation::class,
+        'callback' => [\block_learnboard\hook_callbacks::class, 'before_footer'],
+    ],
+    [
+        // Connect to LearnBoard after the install, and the reminder (1.1.31).
+        // Moodle 4.4 and later; lib.php covers 4.0 to 4.3.
+        'hook' => \core\hook\output\before_http_headers::class,
+        'callback' => [\block_learnboard\hook_callbacks::class, 'before_http_headers'],
+    ],
 ];

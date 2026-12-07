@@ -145,6 +145,8 @@ $config = [
     'locale' => current_language(),
     'dashboardId' => $dashboardid,
     'header' => $header,
+    // Links to LearnBoard sign the person in on the way (1.1.29).
+    'ssoUrl' => \block_learnboard\ssouser::enabled() ? (new moodle_url('/blocks/learnboard/sso.php'))->out(false) : null,
     'failText' => get_string('loadfailed', 'block_learnboard'),
 ];
 
@@ -200,6 +202,7 @@ $js = <<<JS
       theme: resolveTheme(),
       locale: cfg.locale,
       styles: { css: css, tokens: '' },
+      ssoUrl: cfg.ssoUrl || undefined,
       header: cfg.header
     });
     if (cfg.theme === 'moodle' && window.MutationObserver && !window.__learnboardThemeObserver) {

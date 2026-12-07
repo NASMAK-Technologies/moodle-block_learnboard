@@ -424,6 +424,14 @@ class block_learnboard extends block_base {
             'dashboardId' => $dashboardid > 0 ? $dashboardid : null,
             'view' => $source === 'team' ? 'team' : ($source === 'mylearning' ? 'my-learning' : null),
             'courseId' => $courseid,
+            // Shown above the charts, so nobody mistakes one course's figures
+            // for the whole site's (1.1.29).
+            // Plain text: the charts escape it themselves, so "&" stays "&".
+            'courseName' => $courseid > 0
+                ? strip_tags(format_string($this->page->course->fullname, true, ['context' => $this->context, 'escape' => false]))
+                : null,
+            // Links to LearnBoard sign the person in on the way (1.1.29).
+            'ssoUrl' => \block_learnboard\ssouser::enabled() ? (new moodle_url('/blocks/learnboard/sso.php'))->out(false) : null,
             'blockId' => (int) $this->instance->id,
             'failText' => get_string('loadfailed', 'block_learnboard'),
         ];
@@ -575,6 +583,10 @@ class block_learnboard extends block_base {
       tenantSlug: cfg.tenantSlug,
       theme: resolveTheme(),
       locale: cfg.locale,
+      // On a course page every chart reads that course alone (1.1.29).
+      courseId: cfg.courseId || undefined,
+      courseName: cfg.courseName || undefined,
+      ssoUrl: cfg.ssoUrl || undefined,
       styles: { css: css, tokens: '' },
       onChange: cfg.editable ? saveLayout : undefined
     });

@@ -34,4 +34,12 @@ $definitions = [
         'simpledata' => false,
         'ttl' => 60,
     ],
+    // The person's LearnBoard pass, reused while it has time left (1.1.29).
+    // A course page with a panel and two blocks asked LearnBoard for three
+    // passes on every view; a busy site met LearnBoard's limit.
+    'tokens' => [
+        'mode' => cache_store::MODE_SESSION,
+        'simplekeys' => true,
+        'simpledata' => false,
+    ],
 ];

@@ -50,5 +50,15 @@ function xmldb_block_learnboard_upgrade($oldversion) {
         upgrade_block_savepoint(true, 2026110800, 'learnboard', false);
     }
 
+    if ($oldversion < 2026120700) {
+        // 1.1.31: a site that upgrades without ever having connected is
+        // taken to Connect to LearnBoard on the next admin page, as after a
+        // fresh install.
+        if (!\block_learnboard\client::is_configured()) {
+            set_config('connectpending', 1, 'block_learnboard');
+        }
+        upgrade_block_savepoint(true, 2026120700, 'learnboard', false);
+    }
+
     return true;
 }

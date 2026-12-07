@@ -64,4 +64,100 @@ class hook_callbacks {
             new \pix_icon('i/report', '')
         );
     }
+
+    /**
+     * The LearnBoard panel at the top of a course page (1.1.29). Printed at
+     * the foot of the page and moved to the top of the main content by its
+     * own script, so it works in every theme, Boost included, with no block.
+     *
+     * @param \core\hook\output\before_footer_html_generation $hook
+     */
+    public static function before_footer(\core\hook\output\before_footer_html_generation $hook): void {
+        $hook->add_html(self::course_panel_html());
+    }
+
+    /**
+     * Before an admin page is drawn: send the administrator to Connect to
+     * LearnBoard once after the install, then remind them on admin pages until
+     * the site is connected (1.1.31).
+     *
+     * @param \core\hook\output\before_http_headers $hook
+     */
+    public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
+        self::connect_prompt();
+    }
+
+    /**
+     * Moodle ends an install on its general admin page, where nothing says
+     * that LearnBoard still has to be connected (owner, 7 Dec 2026). The
+     * first time that page is reached after installing, the administrator is
+     * taken to Connect to LearnBoard instead; after that, every admin page
+     * carries a one-line reminder with a link until the site is connected.
+     * Site administrators only, never while logged in as somebody else.
+     */
+    public static function connect_prompt(): void {
+        global $PAGE;
+
+        if (during_initial_install() || CLI_SCRIPT || AJAX_SCRIPT) {
+            return;
+        }
+        if (!isloggedin() || isguestuser() || !is_siteadmin() || \core\session\manager::is_loggedinas()) {
+            return;
+        }
+        $pagetype = (string) $PAGE->pagetype;
+        if (strpos($pagetype, 'admin-') !== 0
+                || in_array($PAGE->pagelayout, ['redirect', 'embedded', 'popup', 'print', 'maintenance'], true)) {
+            return;
+        }
+        $pending = !empty(get_config('block_learnboard', 'connectpending'));
+        if (client::is_configured() || $pagetype === 'admin-setting-block_learnboard_connect') {
+            if ($pending) {
+                unset_config('connectpending', 'block_learnboard');
+            }
+
+            return;
+        }
+
+        $url = new \moodle_url('/admin/settings.php', ['section' => 'block_learnboard_connect']);
+        if ($pending && $pagetype === 'admin-index') {
+            unset_config('connectpending', 'block_learnboard');
+            redirect($url);
+        }
+        // Not on the page that lists settings new in an upgrade: the
+        // administrator is in the middle of something there.
+        if ($pagetype === 'admin-upgradesettings') {
+            return;
+        }
+        \core\notification::warning(get_string('connectbanner', 'block_learnboard') . ' '
+            . \html_writer::link($url, get_string('connectbanner_link', 'block_learnboard')));
+    }
+
+    /**
+     * The panel for the page being drawn, or '' when it is not a course page.
+     *
+     * @return string
+     */
+    public static function course_panel_html(): string {
+        global $PAGE;
+
+        if (!course_view::panel_enabled() || during_initial_install()) {
+            return '';
+        }
+        // The course's own main page only, not its activities or settings.
+        if (strpos((string) $PAGE->pagetype, 'course-view-') !== 0) {
+            return '';
+        }
+        // Not while the teacher is rearranging the course.
+        if ($PAGE->user_is_editing()) {
+            return '';
+        }
+        try {
+            return course_view::panel($PAGE->course);
+        } catch (\Throwable $e) {
+            // A course page must never fail because of LearnBoard.
+            debugging('LearnBoard course panel: ' . $e->getMessage(), DEBUG_DEVELOPER);
+
+            return '';
+        }
+    }
 }

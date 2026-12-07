@@ -199,6 +199,8 @@ class setting_connection_code extends \admin_setting_configtext {
         // person has been there, Save and connect once there is a code to
         // save (the page script moves it on), Open dashboards once connected.
         $savenext = !$connected && $value !== '';
+        $signup = !$connected && $app === self::DEFAULT_APP;
+        $signinurl = $app . '/admin/data-sources?from=moodle#connection-code';
 
         return $OUTPUT->render_from_template('block_learnboard/connection_steps', [
             'uniqid' => \html_writer::random_id('lbconnect'),
@@ -208,20 +210,23 @@ class setting_connection_code extends \admin_setting_configtext {
                     'done' => $connected,
                     'current' => !$connected,
                     'title' => get_string('connectstep1_title', 'block_learnboard'),
-                    'text' => get_string('connectstep1_text', 'block_learnboard'),
+                    'text' => get_string($signup ? 'connectstep1_text_new' : 'connectstep1_text', 'block_learnboard'),
+                    // Somebody who installed from the Marketplace has usually
+                    // never seen LearnBoard, so making a workspace is the main
+                    // button and signing in to one the line under it (owner,
+                    // 7 Dec 2026). An install on its own address decides for
+                    // itself whether anyone may sign up: there it stays Open
+                    // LearnBoard alone.
                     'link' => $connected ? null : [
-                        'url' => $app . '/admin/data-sources?from=moodle#connection-code',
-                        'text' => get_string('connectstep1_link', 'block_learnboard'),
+                        'url' => $signup ? self::signup_url($app) : $signinurl,
+                        'text' => get_string($signup ? 'connectstep1_signup' : 'connectstep1_link', 'block_learnboard'),
                         'attention' => !$savenext,
                     ],
-                    // Somebody who installed from the Marketplace may never
-                    // have seen LearnBoard. An install on its own address
-                    // decides for itself whether anyone may sign up.
-                    'signup' => ($connected || $app !== self::DEFAULT_APP) ? null : [
-                        'prompt' => get_string('connectstep1_new', 'block_learnboard'),
-                        'url' => self::signup_url($app),
-                        'text' => get_string('connectstep1_signup', 'block_learnboard'),
-                    ],
+                    'secondary' => $signup ? [
+                        'prompt' => get_string('connectstep1_have', 'block_learnboard'),
+                        'url' => $signinurl,
+                        'text' => get_string('connectstep1_link', 'block_learnboard'),
+                    ] : null,
                 ],
                 [
                     'number' => 2,

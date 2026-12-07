@@ -144,6 +144,34 @@ if ($ADMIN->fulltree) {
         get_string('shownav_desc', 'block_learnboard'),
         1
     ));
+
+    // Course pages (1.1.29): a panel and a More menu item, chosen by role.
+    $settings->add(new admin_setting_heading(
+        'block_learnboard/coursepagesheading',
+        get_string('coursepagesheading', 'block_learnboard'),
+        get_string('coursepagesheading_desc', 'block_learnboard')
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'block_learnboard/coursepanel',
+        get_string('coursepanel', 'block_learnboard'),
+        get_string('coursepanel_desc', 'block_learnboard'),
+        1
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'block_learnboard/coursenav',
+        get_string('coursenav', 'block_learnboard'),
+        get_string('coursenav_desc', 'block_learnboard'),
+        1
+    ));
+    foreach (\block_learnboard\course_view::DEFAULTS as $archetype => $default) {
+        $settings->add(new admin_setting_configselect(
+            'block_learnboard/courseview_' . $archetype,
+            get_string('courseviewrole_' . $archetype, 'block_learnboard'),
+            get_string('courseviewrole_' . $archetype . '_desc', 'block_learnboard'),
+            $default,
+            \block_learnboard\course_view::view_options()
+        ));
+    }
 }
 
 // Connect to LearnBoard first, then the advanced page, then the role map.
