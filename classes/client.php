@@ -457,12 +457,17 @@ class client {
      * GET /embed/dashboards, and returns an id => name map (empty on any
      * failure — the edit form falls back to guidance text).
      *
+     * The full LearnBoard page passes the viewer's own pass, so a dashboard
+     * shared with the viewer's role is listed and one shared only with other
+     * roles is not (1.1.32); the block settings read as the site.
+     *
+     * @param array|null $token a pass from token_for_viewer(), or null for the site's own
      * @return array<string, string> dashboard id => name
      */
-    public static function list_dashboards(): array {
+    public static function list_dashboards(?array $token = null): array {
         global $CFG;
 
-        $token = self::mint_token();
+        $token = $token ?? self::mint_token();
         if ($token === null || empty($token['token'])) {
             return [];
         }
@@ -508,6 +513,7 @@ class client {
                     'name' => (string) $d['name'],
                     'is_primary' => !empty($d['is_primary']),
                     'widget_count' => isset($d['widget_count']) ? (int) $d['widget_count'] : null,
+                    'course_view' => !empty($d['course_view']),
                 ];
             }
         }
@@ -515,7 +521,7 @@ class client {
         return $out;
     }
 
-    /** @var array<string, array{id: int, name: string, is_primary: bool, widget_count: ?int}> */
+    /** @var array<string, array{id: int, name: string, is_primary: bool, widget_count: ?int, course_view: bool}> */
     private static $dashboarddetail = [];
 
     /**
@@ -523,7 +529,7 @@ class client {
      * workspace's main one and how many charts it holds. Read by the full
      * LearnBoard page for its tabs; costs no second request.
      *
-     * @return array<string, array{id: int, name: string, is_primary: bool, widget_count: ?int}>
+     * @return array<string, array{id: int, name: string, is_primary: bool, widget_count: ?int, course_view: bool}>
      */
     public static function dashboard_detail(): array {
         return self::$dashboarddetail;

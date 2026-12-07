@@ -54,7 +54,23 @@ if (!\block_learnboard\client::is_configured()) {
     exit;
 }
 
-$dashboards = \block_learnboard\client::list_dashboards(); // Dashboard id => name.
+$tokendata = \block_learnboard\client::token_for_viewer($context);
+if ($tokendata === null) {
+    echo html_writer::div(get_string('tokenfailed', 'block_learnboard'), 'alert alert-danger');
+    echo $OUTPUT->footer();
+    exit;
+}
+
+// The dashboards this viewer may open, read with their own pass so role
+// shares count. The ready-made course dashboards belong on course pages, not
+// in these tabs (1.1.32).
+$dashboards = \block_learnboard\client::list_dashboards($tokendata); // Dashboard id => name.
+$detail = \block_learnboard\client::dashboard_detail();
+foreach (array_keys($dashboards) as $id) {
+    if (!empty($detail[(string) $id]['course_view'])) {
+        unset($dashboards[$id]);
+    }
+}
 
 if (empty($dashboards)) {
     echo html_writer::div(get_string('fullpagenodashboards', 'block_learnboard'), 'alert alert-info');
@@ -70,7 +86,6 @@ if ($dashboardid <= 0 || !isset($dashboards[$dashboardid])) {
 // The page header: the dashboards as tabs, the current one's name and chart
 // count, and ways into LearnBoard. Drawn by the SDK so it shares the charts'
 // colours and dark mode; dashboard blocks elsewhere in Moodle get no header.
-$detail = \block_learnboard\client::dashboard_detail();
 $tabs = [];
 foreach ($dashboards as $id => $name) {
     $info = $detail[(string) $id] ?? [];
@@ -109,13 +124,6 @@ $header = [
 ];
 if (has_capability('moodle/site:config', $context)) {
     $header['editUrl'] = $appbase . '/dashboards';
-}
-
-$tokendata = \block_learnboard\client::token_for_viewer($context);
-if ($tokendata === null) {
-    echo html_writer::div(get_string('tokenfailed', 'block_learnboard'), 'alert alert-danger');
-    echo $OUTPUT->footer();
-    exit;
 }
 
 // Not uniqid(): it is only the current microsecond (see block_learnboard.php).
