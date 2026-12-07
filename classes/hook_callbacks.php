@@ -105,8 +105,10 @@ class hook_callbacks {
             return;
         }
         $pagetype = (string) $PAGE->pagetype;
-        if (strpos($pagetype, 'admin-') !== 0
-                || in_array($PAGE->pagelayout, ['redirect', 'embedded', 'popup', 'print', 'maintenance'], true)) {
+        if (
+            strpos($pagetype, 'admin-') !== 0
+            || in_array($PAGE->pagelayout, ['redirect', 'embedded', 'popup', 'print', 'maintenance'], true)
+        ) {
             return;
         }
         $pending = !empty(get_config('block_learnboard', 'connectpending'));

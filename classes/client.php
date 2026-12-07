@@ -170,8 +170,10 @@ class client {
         $cache = \cache::make('block_learnboard', 'tokens');
         $key = sha1(self::apibase() . '|' . json_encode($payload));
         $hit = $cache->get($key);
-        if (is_array($hit) && !empty($hit['token']) && !empty($hit['expires_at'])
-                && (int) strtotime((string) $hit['expires_at']) - time() > 300) {
+        if (
+            is_array($hit) && !empty($hit['token']) && !empty($hit['expires_at'])
+            && (int) strtotime((string) $hit['expires_at']) - time() > 300
+        ) {
             return $hit;
         }
 
